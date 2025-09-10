@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observer Pattern and Pub-Sub Model</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2C3E50;
+    }
+
+    .output {
+      padding: 20px;
+      margin: 10px 0;
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .output h2 {
+      margin-top: 0;
+      color: #2980B9;
+    }
+
+    p {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* Layout Adjustments for Small Screens */
+    @media (max-width: 768px) {
+      body {
+        margin: 10px;
+      }
+
+      .output {
+        padding: 15px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      p {
+        font-size: 0.9rem;
+      }
+    }
+
+    /* Layout Adjustments for Extra Small Screens */
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.25rem;
+      }
+
+      .output {
+        padding: 10px;
+      }
+
+      p {
+        font-size: 0.85rem;
+      }
+    }
+
+    /* General responsiveness for container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Observer Pattern and Pub-Sub Model Example</h1>
+
+    <div class="output" id="observerOutput">
+      <h2>Observer Pattern Output:</h2>
+    </div>
+
+    <div class="output" id="pubSubOutput">
+      <h2>Pub-Sub Model Output:</h2>
+    </div>
+  </div>
+
+  <script>
+    // --- Observer Pattern ---
+
+    // Subject (Publisher)
+    class Subject {
+      constructor() {
+        this.observers = [];
+      }
+
+      // Add observer to the list
+      addObserver(observer) {
+        this.observers.push(observer);
+      }
+
+      // Remove observer from the list
+      removeObserver(observer) {
+        this.observers = this.observers.filter(obs => obs !== observer);
+      }
+
+      // Notify all observers of a change
+      notifyObservers(message) {
+        this.observers.forEach(observer => observer.update(message));
+      }
+    }
+
+    // Observer (Subscriber)
+    class Observer {
+      constructor(name) {
+        this.name = name;
+      }
+
+      // Called by the subject when a state change occurs
+      update(message) {
+        document.getElementById('observerOutput').innerHTML += `<p>${this.name} received message: ${message}</p>`;
+      }
+    }
+
+    // Observer Pattern Example
+
+    const newsAgency = new Subject();
+    const display1 = new Observer("Display 1");
+    const display2 = new Observer("Display 2");
+
+    // Subscribe observers to the subject
+    newsAgency.addObserver(display1);
+    newsAgency.addObserver(display2);
+
+    // Notify all observers with a message
+    newsAgency.notifyObservers("Breaking news: New technology launched!");
+
+    // --- Pub-Sub Model ---
+
+    // Pub-Sub Model Implementation
+    class PubSub {
+      constructor() {
+        this.topics = {}; // A map of topic names to subscribers
+      }
+
+      // Subscribe to a topic
+      subscribe(topic, subscriber) {
+        if (!this.topics[topic]) {
+          this.topics[topic] = [];
+        }
+        this.topics[topic].push(subscriber);
+        document.getElementById('pubSubOutput').innerHTML += `<p>${subscriber.name} subscribed to ${topic}</p>`;
+      }
+
+      // Unsubscribe from a topic
+      unsubscribe(topic, subscriber) {
+        if (!this.topics[topic]) return;
+        this.topics[topic] = this.topics[topic].filter(sub => sub !== subscriber);
+        document.getElementById('pubSubOutput').innerHTML += `<p>${subscriber.name} unsubscribed from ${topic}</p>`;
+      }
+
+      // Publish a message to a topic
+      publish(topic, message) {
+        if (!this.topics[topic]) return;
+        this.topics[topic].forEach(subscriber => subscriber.update(message));
+      }
+    }
+
+    // Subscriber (Listener)
+    class Subscriber {
+      constructor(name) {
+        this.name = name;
+      }
+
+      // Called when a message is published to the topic
+      update(message) {
+        document.getElementById('pubSubOutput').innerHTML += `<p>${this.name} received message: ${message}</p>`;
+      }
+    }
+
+    // Pub-Sub Model Example
+
+    const pubSubSystem = new PubSub();
+
+    const subscriberA = new Subscriber("Subscriber A");
+    const subscriberB = new Subscriber("Subscriber B");
+
+    // Subscribe to topics
+    pubSubSystem.subscribe("techNews", subscriberA);
+    pubSubSystem.subscribe("sportsNews", subscriberB);
+
+    // Publish messages to topics
+    pubSubSystem.publish("techNews", "New tech product released!");
+    pubSubSystem.publish("sportsNews", "Local team wins the championship!");
+  </script>
+
+</body>
+</html>
